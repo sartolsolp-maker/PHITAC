@@ -25,8 +25,20 @@ jobs:
         with:
           channel: stable
 
+      
       - name: Extract project
-        run: unzip -q PHITAC_V1_Phase1_Android.zip -d source
+        run: |
+          mkdir -p source
+          ZIP_FILE=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found"
+            find . -maxdepth 3 -type f
+            exit 1
+          fi
+          echo "Found ZIP: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d source
+          find source -maxdepth 3 -type f | head -50
+
 
       - name: Prepare Android project
         working-directory: source/phitac
